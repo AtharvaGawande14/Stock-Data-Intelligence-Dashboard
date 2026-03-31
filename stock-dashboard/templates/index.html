@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #f5f5f5;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+canvas {
+    background: white;
+    border-radius: 10px;
+}
+</style>
+
+<h2>Stock Dashboard</h2>
+
+<!-- Company buttons -->
+<button onclick="loadData('INFY.NS')">INFY</button>
+<button onclick="loadData('TCS.NS')">TCS</button>
+<button onclick="loadData('RELIANCE.NS')">RELIANCE</button>
+
+<br><br>
+
+<canvas id="chart" width="600" height="300"></canvas>
+
+<script>
+let chart;
+
+async function loadData(symbol) {
+    const response = await fetch(`/data/${symbol}`);
+    const data = await response.json();
+
+    const labels = data.map(item => new Date(item.Date).toLocaleDateString());
+    const prices = data.map(item => item.Close);
+
+    if (chart) {
+        chart.destroy();
+    }
+
+    const ctx = document.getElementById('chart').getContext('2d');
+
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+           datasets: [{
+         label: symbol.replace(".NS", "") + ' Price',
+         data: prices
+        }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>
